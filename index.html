@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>病毒入侵：人體保衛戰</title>
+  <style>
+    :root {
+      --bg: #f8f2e9;
+      --card: #fffaf3;
+      --line: #eaddc8;
+      --primary: #c9a97a;
+      --primary-dark: #8b6b43;
+      --good: #4f7d55;
+      --bad: #b4514f;
+      --text: #3f2f1f;
+      --soft: #8a7154;
+      --gold: #b8860b;
+      --shadow: 0 8px 22px rgba(138, 113, 84, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top, #f1e6d8 0%, var(--bg) 45%, #efe3d2 100%);
+      color: var(--text);
+    }
+
+    .game-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .top-left {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .top-right {
+      display: grid;
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    .small {
+      color: var(--soft);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .setup {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    label { font-weight: 700; font-size: 0.92rem; }
+
+    select, button {
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #d8bd96 0%, var(--primary) 100%);
+      color: #fff;
+      border-color: #d8bd96;
+      font-weight: 700;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.05); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled {
+      background: #d7c3a4;
+      cursor: not-allowed;
+    }
+
+    .board {
+      min-height: 660px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-track {
+      position: absolute;
+      inset: 52px;
+    }
+
+    .tile {
+      position: absolute;
+      width: 125px;
+      height: 78px;
+      border-radius: 16px;
+      border: 2px solid #dcc9af;
+      background: #f5ede1;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(139, 107, 67, 0.15);
+    }
+
+    .tile .idx {
+      font-size: 0.75rem;
+      color: var(--soft);
+    }
+
+    .tile .name {
+      font-size: 0.89rem;
+      font-weight: 700;
+      line-height: 1.3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tile-start { background: #e5efdf; border-color: #b2cba2; }
+    .tile-virus1 { background: #f4d9d1; border-color: #d8aaa0; }
+    .tile-virus2 { background: #f0cbc2; border-color: #cd8f83; }
+    .tile-virus3 { background: #eab8b2; border-color: #b96763; color: #5f2a28; }
+    .tile-pharmacy { background: #f5e9d6; border-color: #d8b996; }
+    .tile-antibody { background: #efe3cf; border-color: #caae85; }
+    .tile-vaccine { background: #e8ddcb; border-color: #b89d78; }
+    .tile-event { background: #e8dccf; border-color: #b89b7a; }
+
+    .tokens {
+      position: absolute;
+      right: 6px;
+      bottom: 5px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 58px;
+    }
+
+    .token {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.58rem;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .right-col {
+      display: grid;
+      grid-template-columns: minmax(560px, 1fr) 390px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .game-side {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #f3ebdf;
+      border: 1px solid #dcc9af;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .players {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .player-card {
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: #fbf5ec;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .player-card.active {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px #d8bd96;
+      background: #f4e8d8;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    #eventLog {
+      margin-top: 10px;
+      max-height: 210px;
+      overflow: auto;
+      border: 2px dashed #dcc9af;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fbf5ec;
+      line-height: 1.5;
+      font-size: 0.89rem;
+      white-space: pre-line;
+    }
+
+    .result {
+      margin-top: 12px;
+      border: 2px solid #a7f3d0;
+      border-radius: 12px;
+      background: #ecfdf5;
+      padding: 10px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .rule-list {
+      margin-top: 8px;
+      padding-left: 18px;
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    .good { color: var(--good); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .gold { color: var(--gold); font-weight: 700; }
+
+    .legend {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .legend span {
+      background: #f3ebdf;
+      border: 1px solid #dcc9af;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    @media (max-width: 1020px) {
+      .top-bar { grid-template-columns: 1fr; }
+      .right-col { grid-template-columns: 1fr; }
+      .board { min-height: 600px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <section class="panel top-bar">
+      <div class="top-left">
+        <h1>《病毒入侵：人體保衛戰》</h1>
+        <p class="small">
+          扮演人體免疫系統，在 12 格環狀地圖中透過購買藥物、抗體、疫苗對抗病毒。<br>
+          每位玩家擲骰 5 次後結算；若有人金幣 ≤ 0，立即破產並直接結束。
+        </p>
+
+        <div class="setup">
+          <label for="playerCount">玩家人數（2～4 人）</label>
+          <select id="playerCount">
+            <option value="2">2 人</option>
+            <option value="3">3 人</option>
+            <option value="4">4 人</option>
+          </select>
+          <button id="startBtn">開始遊戲</button>
+          <button id="restartBtn">重設遊戲</button>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <h2>規則</h2>
+        <ul class="rule-list">
+          <li><strong>起點：</strong>每次經過或停留，<span class="gold">+10 金幣</span></li>
+          <li><strong>LV1 病毒：</strong><span class="bad">-8 金幣</span>；可用感冒藥/抗體/疫苗</li>
+          <li><strong>LV2 病毒：</strong><span class="bad">-15 金幣</span>；可用抗體/疫苗</li>
+          <li><strong>LV3 病毒：</strong><span class="bad">-25 金幣</span>；僅疫苗可用</li>
+          <li><strong>藥局：</strong>感冒藥 需要 5 金幣（剋 LV1）</li>
+          <li><strong>抗體商店：</strong>抗體 需要 10 金幣（剋 LV1~LV2）</li>
+          <li><strong>疫苗商店：</strong>疫苗 需要 18 金幣（剋 LV1~LV3）</li>
+          <li><strong>事件格：</strong>隨機好/壞事件</li>
+        </ul>
+        <div class="legend">
+          <span>🟢 起點</span>
+          <span>🔴 病毒</span>
+          <span>🛒 商店</span>
+          <span>❗ 事件</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="right-col">
+      <section class="panel board">
+        <h2>環狀地圖（12 格）</h2>
+        <div class="board-track" id="boardTrack"></div>
+      </section>
+
+      <div class="game-side">
+        <section class="panel">
+          <h2>回合資訊</h2>
+          <div class="status-grid">
+            <div class="pill">當前玩家：<span id="currentPlayerText">尚未開始</span></div>
+            <div class="pill">剩餘總行動：<span id="remainingTurnsText">-</span></div>
+            <div class="pill">當前玩家剩餘擲骰：<span id="remainRollText">-</span></div>
+            <div class="pill">上次骰子：<span id="lastDiceText">-</span></div>
+          </div>
+          <div class="controls">
+            <button id="rollBtn" disabled>擲骰子</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>玩家狀態與事件訊息</h2>
+          <div id="playersPanel" class="players"></div>
+          <div id="eventLog"></div>
+          <div id="resultPanel" class="result"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * 病毒入侵：人體保衛戰
+     * -------------------------------------------------------
+     * 單檔遊戲，包含：
+     * 1) 2-4 人回合制
+     * 2) 12 格環狀地圖
+     * 3) 病毒 / 商店 / 事件格處理
+     * 4) 5 回合（每人 5 次）或破產即結束
+     * 5) 排行榜結算
+     */
+
+    const MAP_TILES = [
+      { type: "start", name: "起點" },           // 0
+      { type: "virus1", name: "LV1病毒" },       // 1
+      { type: "pharmacy", name: "藥局" },        // 2
+      { type: "virus2", name: "LV2病毒" },       // 3
+      { type: "antibodyShop", name: "抗體商店" },// 4
+      { type: "virus1", name: "LV1病毒" },       // 5
+      { type: "vaccineShop", name: "疫苗商店" }, // 6
+      { type: "virus3", name: "LV3病毒" },       // 7
+      { type: "event", name: "事件格" },         // 8
+      { type: "virus2", name: "LV2病毒" },       // 9
+      { type: "pharmacy", name: "藥局" },        // 10
+      { type: "virus1", name: "LV1病毒" }        // 11
+    ];
+
+    const ITEM_LABELS = {
+      coldMedicine: "感冒藥",
+      antibody: "抗體",
+      vaccine: "疫苗"
+    };
+
+    const TILE_ICONS = {
+      start: "🏁",
+      virus1: "🦠",
+      virus2: "☣️",
+      virus3: "👾",
+      pharmacy: "💊",
+      antibodyShop: "🛡️",
+      vaccineShop: "💉",
+      event: "❗"
+    };
+
+    // 病毒資料：扣款與可被哪些道具克制
+    const VIRUS_RULES = {
+      virus1: { level: 1, fee: 8, usableItems: ["coldMedicine", "antibody", "vaccine"] },
+      virus2: { level: 2, fee: 15, usableItems: ["antibody", "vaccine"] },
+      virus3: { level: 3, fee: 25, usableItems: ["vaccine"] }
+    };
+
+    // 事件卡資料：使用函式以便可直接修改玩家狀態
+    const EVENT_CARDS = [
+      {
+        name: "勤洗手",
+        effectText: "+5 金幣",
+        apply: (p) => { p.coins += 5; return "好事件：勤洗手，獲得 +5 金幣。"; }
+      },
+      {
+        name: "規律運動",
+        effectText: "+10 金幣",
+        apply: (p) => { p.coins += 10; return "好事件：規律運動，獲得 +10 金幣。"; }
+      },
+      {
+        name: "免疫力提升",
+        effectText: "獲得 1 個感冒藥",
+        apply: (p) => { p.items.coldMedicine += 1; return "好事件：免疫力提升，獲得 1 個感冒藥。"; }
+      },
+      {
+        name: "熬夜",
+        effectText: "-5 金幣",
+        apply: (p) => { p.coins -= 5; return "壞事件：熬夜，失去 -5 金幣。"; }
+      },
+      {
+        name: "暴飲暴食",
+        effectText: "-10 金幣",
+        apply: (p) => { p.coins -= 10; return "壞事件：暴飲暴食，失去 -10 金幣。"; }
+      },
+      {
+        name: "病毒突變",
+        effectText: "失去最低等級道具（無則 -5 金幣）",
+        apply: (p) => {
+          const lowest = getLowestItemKey(p.items);
+          if (lowest) {
+            p.items[lowest] -= 1;
+            return `壞事件：病毒突變，失去 1 個${ITEM_LABELS[lowest]}。`;
+          }
+          p.coins -= 5;
+          return "壞事件：病毒突變，無道具可失去，改為扣 -5 金幣。";
+        }
+      }
+    ];
+
+    const state = {
+      players: [],
+      currentPlayerIndex: 0,
+      started: false,
+      gameOver: false,
+      bankrupt: false,
+      bankruptPlayerName: "",
+      lastDice: null
+    };
+
+    const boardTrack = document.getElementById("boardTrack");
+    const playersPanel = document.getElementById("playersPanel");
+    const eventLog = document.getElementById("eventLog");
+    const resultPanel = document.getElementById("resultPanel");
+    const currentPlayerText = document.getElementById("currentPlayerText");
+    const remainingTurnsText = document.getElementById("remainingTurnsText");
+    const remainRollText = document.getElementById("remainRollText");
+    const lastDiceText = document.getElementById("lastDiceText");
+    const playerCountSelect = document.getElementById("playerCount");
+    const startBtn = document.getElementById("startBtn");
+    const rollBtn = document.getElementById("rollBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const tokenColors = ["#ef4444", "#3b82f6", "#10b981", "#a855f7"];
+
+    /**
+     * 初始化地圖視覺位置：用四邊形環狀排列 12 格
+     */
+    function renderBoardTiles() {
+      boardTrack.innerHTML = "";
+      const positions = [
+        [12, 12], [150, 12], [288, 12], [426, 12],
+        [426, 110], [426, 208], [426, 306], [288, 306],
+        [150, 306], [12, 306], [12, 208], [12, 110]
+      ];
+
+      MAP_TILES.forEach((tile, i) => {
+        const tileEl = document.createElement("div");
+        tileEl.className = `tile tile-${tile.type}`;
+        tileEl.style.left = positions[i][0] + "px";
+        tileEl.style.top = positions[i][1] + "px";
+        tileEl.dataset.index = i;
+
+        tileEl.innerHTML = `
+          <div class="idx">#${i}</div>
+          <div class="name"><span>${TILE_ICONS[tile.type] || "▫️"}</span><span>${tile.name}</span></div>
+          <div class="tokens" id="tokens-${i}"></div>
+        `;
+        boardTrack.appendChild(tileEl);
+      });
+    }
+
+    /**
+     * 建立玩家資料
+     */
+    function createPlayers(count) {
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        players.push({
+          id: i + 1,
+          name: `Player ${i + 1}`,
+          coins: 50,
+          position: 0,
+          rollsDone: 0,
+          items: {
+            coldMedicine: 0,
+            antibody: 0,
+            vaccine: 0
+          }
+        });
+      }
+      return players;
+    }
+
+    /**
+     * 玩家道具字串顯示
+     */
+    function formatItems(items) {
+      return `感冒藥:${items.coldMedicine} / 抗體:${items.antibody} / 疫苗:${items.vaccine}`;
+    }
+
+    /**
+     * 取得尚未完成 5 次擲骰的玩家數與總剩餘行動
+     */
+    function getRemainingActions() {
+      return state.players.reduce((acc, p) => acc + Math.max(0, 5 - p.rollsDone), 0);
+    }
+
+    /**
+     * 記錄訊息（最新在最上方）
+     */
+    function logMessage(msg) {
+      const time = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const old = eventLog.textContent.trim();
+      eventLog.textContent = `[${time}] ${msg}\n${old}`.trim();
+    }
+
+    /**
+     * 更新玩家資訊面板與狀態文字
+     */
+    function renderStatus() {
+      playersPanel.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "player-card" + (idx === state.currentPlayerIndex && !state.gameOver ? " active" : "");
+        card.innerHTML = `
+          <strong style="color:${tokenColors[idx]}">${p.name}</strong><br>
+          金幣：<span class="gold">${p.coins}</span><br>
+          位置：${p.position}（${MAP_TILES[p.position].name}）<br>
+          擲骰進度：${p.rollsDone} / 5<br>
+          道具：${formatItems(p.items)}
+        `;
+        playersPanel.appendChild(card);
+      });
+
+      if (!state.started) {
+        currentPlayerText.textContent = "尚未開始";
+        remainingTurnsText.textContent = "-";
+        remainRollText.textContent = "-";
+      } else if (state.gameOver) {
+        currentPlayerText.textContent = "遊戲結束";
+        remainingTurnsText.textContent = "0";
+        remainRollText.textContent = "0";
+      } else {
+        const cp = state.players[state.currentPlayerIndex];
+        currentPlayerText.textContent = cp.name;
+        remainingTurnsText.textContent = String(getRemainingActions());
+        remainRollText.textContent = String(5 - cp.rollsDone);
+      }
+      lastDiceText.textContent = state.lastDice === null ? "-" : String(state.lastDice);
+
+      renderTokens();
+    }
+
+    /**
+     * 在地圖格子內渲染玩家 token
+     */
+    function renderTokens() {
+      for (let i = 0; i < MAP_TILES.length; i++) {
+        const tokenWrap = document.getElementById(`tokens-${i}`);
+        tokenWrap.innerHTML = "";
+      }
+
+      state.players.forEach((p, idx) => {
+        const wrap = document.getElementById(`tokens-${p.position}`);
+        if (!wrap) return;
+        const dot = document.createElement("span");
+        dot.className = "token";
+        dot.style.background = tokenColors[idx];
+        dot.textContent = p.id;
+        wrap.appendChild(dot);
+      });
+    }
+
+    /**
+     * 隨機擲骰 1~6
+     */
+    function rollDice() {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+    /**
+     * 推進玩家位置，若經過或停留起點都 +10
+     */
+    function movePlayer(player, steps) {
+      const oldPos = player.position;
+      const newPosRaw = oldPos + steps;
+      const passStart = newPosRaw >= MAP_TILES.length;
+      player.position = newPosRaw % MAP_TILES.length;
+
+      // 經過起點
+      if (passStart) {
+        player.coins += 10;
+        logMessage(`${player.name} 經過起點，獲得 +10 金幣。`);
+      }
+
+      // 停留起點（不論是否剛好整圈）
+      if (player.position === 0) {
+        player.coins += 10;
+        logMessage(`${player.name} 停留在起點，再獲得 +10 金幣。`);
+      }
+    }
+
+    /**
+     * 根據玩家道具，找出最低等級可移除道具
+     * 優先順序：感冒藥 -> 抗體 -> 疫苗
+     */
+    function getLowestItemKey(items) {
+      if (items.coldMedicine > 0) return "coldMedicine";
+      if (items.antibody > 0) return "antibody";
+      if (items.vaccine > 0) return "vaccine";
+      return null;
+    }
+
+    /**
+     * 處理病毒格：
+     * 1) 有可用道具時，逐級詢問是否使用
+     * 2) 先詢問與病毒同等級道具，再詢問更高等級道具
+     * 3) 全部不使用才扣感染費
+     */
+    function handleVirus(player, virusType) {
+      const rule = VIRUS_RULES[virusType];
+      const usable = rule.usableItems.filter((itemKey) => player.items[itemKey] > 0);
+
+      if (usable.length === 0) {
+        player.coins -= rule.fee;
+        logMessage(`${player.name} 遇到 LV${rule.level} 病毒，無對應道具，支付感染費 -${rule.fee} 金幣。`);
+        return;
+      }
+
+      // 依照規則逐項詢問：先同級，再更高級道具
+      for (const itemKey of usable) {
+        const useThisItem = confirm(
+          `${player.name} 遇到 LV${rule.level} 病毒。\n` +
+          `是否使用 1 個${ITEM_LABELS[itemKey]}消滅病毒？\n` +
+          `（目前持有 ${player.items[itemKey]} 個）`
+        );
+        if (useThisItem) {
+          player.items[itemKey] -= 1;
+          logMessage(`${player.name} 使用 1 個${ITEM_LABELS[itemKey]}消滅 LV${rule.level} 病毒，免扣金幣。`);
+          return;
+        }
+      }
+
+      player.coins -= rule.fee;
+      logMessage(`${player.name} 選擇不使用道具，支付感染費 -${rule.fee} 金幣。`);
+    }
+
+    /**
+     * 處理商店格：詢問購買與否
+     */
+    function handleShop(player, shopType) {
+      let itemKey = "";
+      let price = 0;
+      if (shopType === "pharmacy") {
+        itemKey = "coldMedicine";
+        price = 5;
+      } else if (shopType === "antibodyShop") {
+        itemKey = "antibody";
+        price = 10;
+      } else if (shopType === "vaccineShop") {
+        itemKey = "vaccine";
+        price = 18;
+      }
+
+      const canAfford = player.coins >= price;
+      if (!canAfford) {
+        logMessage(`${player.name} 來到${MAP_TILES[player.position].name}，但金幣不足（需要 ${price}）。`);
+        return;
+      }
+
+      const wantBuy = confirm(`${player.name} 來到 ${MAP_TILES[player.position].name}\n購買 1 個${ITEM_LABELS[itemKey]}（${price} 金幣）？`);
+      if (wantBuy) {
+        player.coins -= price;
+        player.items[itemKey] += 1;
+        logMessage(`${player.name} 花費 ${price} 金幣購買 1 個${ITEM_LABELS[itemKey]}。`);
+      } else {
+        logMessage(`${player.name} 在${MAP_TILES[player.position].name}選擇不購買。`);
+      }
+    }
+
+    /**
+     * 處理事件格
+     */
+    function handleEvent(player) {
+      const card = EVENT_CARDS[Math.floor(Math.random() * EVENT_CARDS.length)];
+      const detail = card.apply(player);
+      logMessage(`${player.name} 抽到事件【${card.name}】（${card.effectText}）。${detail}`);
+    }
+
+    /**
+     * 觸發落點效果
+     */
+    function triggerTileEffect(player) {
+      const tile = MAP_TILES[player.position];
+      switch (tile.type) {
+        case "start":
+          // 走到起點已在 movePlayer 中處理 +10，這裡僅補充訊息
+          logMessage(`${player.name} 本回合落在起點。`);
+          break;
+        case "virus1":
+        case "virus2":
+        case "virus3":
+          handleVirus(player, tile.type);
+          break;
+        case "pharmacy":
+        case "antibodyShop":
+        case "vaccineShop":
+          handleShop(player, tile.type);
+          break;
+        case "event":
+          handleEvent(player);
+          break;
+        default:
+          break;
+      }
+    }
+
+    /**
+     * 檢查破產條件（任一玩家金幣 <= 0）
+     */
+    function checkBankrupt() {
+      const target = state.players.find((p) => p.coins <= 0);
+      if (target) {
+        state.bankrupt = true;
+        state.bankruptPlayerName = target.name;
+        state.gameOver = true;
+        logMessage(`${target.name} 金幣 <= 0，立即破產！遊戲提前結束。`);
+        return true;
+      }
+      return false;
+    }
+
+    /**
+     * 判斷是否所有玩家都完成 5 次擲骰
+     */
+    function checkAllRoundsDone() {
+      return state.players.every((p) => p.rollsDone >= 5);
+    }
+
+    /**
+     * 輪到下一位尚可行動的玩家
+     */
+    function gotoNextPlayer() {
+      const n = state.players.length;
+      for (let i = 1; i <= n; i++) {
+        const idx = (state.currentPlayerIndex + i) % n;
+        if (state.players[idx].rollsDone < 5) {
+          state.currentPlayerIndex = idx;
+          return;
+        }
+      }
+    }
+
+    /**
+     * 依金幣排序生成排行榜文字
+     */
+    function buildRankingText() {
+      const sorted = [...state.players].sort((a, b) => b.coins - a.coins);
+      const rankWords = ["第一名", "第二名", "第三名", "第四名"];
+      const lines = sorted.map((p, idx) => `${rankWords[idx]}：${p.name}（金幣 ${p.coins}）`);
+      return { winner: sorted[0], lines };
+    }
+
+    /**
+     * 結束遊戲並顯示結算畫面
+     */
+    function endGame(reason) {
+      state.gameOver = true;
+      rollBtn.disabled = true;
+      const ranking = buildRankingText();
+      const topCoins = ranking.winner.coins;
+      const winners = state.players.filter((p) => p.coins === topCoins).map((p) => p.name);
+      const winnerText = winners.length === 1
+        ? `${winners[0]} 獲勝，成功保衛人體健康！`
+        : `${winners.join("、")} 同分獲勝，成功保衛人體健康！`;
+      const bankruptText = state.bankrupt
+        ? `${state.bankruptPlayerName} 沒有錢了，${state.bankruptPlayerName} 保衛失敗。`
+        : winnerText;
+
+      resultPanel.style.display = "block";
+      resultPanel.innerHTML = `
+        <strong>遊戲結束（${reason}）</strong><br>
+        ${ranking.lines.join("<br>")}<br><br>
+        <strong>${bankruptText}</strong>
+      `;
+      logMessage(`結算完成，${winnerText}`);
+    }
+
+    /**
+     * 單次回合：擲骰 -> 移動 -> 觸發 -> 檢查結束條件 -> 換人
+     */
+    function doTurn() {
+      if (!state.started || state.gameOver) return;
+      const player = state.players[state.currentPlayerIndex];
+      if (player.rollsDone >= 5) {
+        gotoNextPlayer();
+        renderStatus();
+        return;
+      }
+
+      const dice = rollDice();
+      state.lastDice = dice;
+      player.rollsDone += 1;
+      logMessage(`${player.name} 擲出 ${dice} 點。`);
+
+      movePlayer(player, dice);
+      logMessage(`${player.name} 前進到 #${player.position}（${MAP_TILES[player.position].name}）。`);
+
+      triggerTileEffect(player);
+
+      if (checkBankrupt()) {
+        renderStatus();
+        endGame("有人破產");
+        return;
+      }
+
+      if (checkAllRoundsDone()) {
+        renderStatus();
+        endGame("所有玩家已完成 5 次擲骰");
+        return;
+      }
+
+      gotoNextPlayer();
+      renderStatus();
+    }
+
+    /**
+     * 開始遊戲
+     */
+    function startGame() {
+      const count = Number(playerCountSelect.value);
+      state.players = createPlayers(count);
+      state.currentPlayerIndex = 0;
+      state.started = true;
+      state.gameOver = false;
+      state.bankrupt = false;
+      state.bankruptPlayerName = "";
+      state.lastDice = null;
+
+      resultPanel.style.display = "none";
+      resultPanel.innerHTML = "";
+      eventLog.textContent = "";
+      rollBtn.disabled = false;
+
+      logMessage(`遊戲開始！共 ${count} 位玩家，每位玩家初始金幣 50、位置在起點、無道具。`);
+      renderStatus();
+    }
+
+    /**
+     * 重設遊戲（保留目前玩家人數設定）
+     */
+    function resetGame() {
+      state.players = [];
+      state.currentPlayerIndex = 0;
+      state.started = false;
+      state.gameOver = false;
+      state.bankrupt = false;
+      state.bankruptPlayerName = "";
+      state.lastDice = null;
+      rollBtn.disabled = true;
+      eventLog.textContent = "按下「開始遊戲」即可進行。";
+      resultPanel.style.display = "none";
+      resultPanel.innerHTML = "";
+      renderStatus();
+    }
+
+    startBtn.addEventListener("click", startGame);
+    rollBtn.addEventListener("click", doTurn);
+    restartBtn.addEventListener("click", resetGame);
+
+    // 初始渲染
+    renderBoardTiles();
+    resetGame();
+  </script>
+</body>
+</html>
